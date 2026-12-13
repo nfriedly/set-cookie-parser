@@ -1,5 +1,10 @@
 # Change log
 
+## [v4.1.0](https://github.com/nfriedly/set-cookie-parser/tree/v4.1.0) - 2026-12-12
+
+Changed:
+* Performance improvement in `parseString()` - stop at the first `=` in each name-value pair.
+
 ## [v4.0.0](https://github.com/nfriedly/set-cookie-parser/tree/v4.0.0) - 2026-11-18
 
 Breaking:
