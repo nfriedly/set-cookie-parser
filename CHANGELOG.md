@@ -1,5 +1,11 @@
 # Change log
 
+## [v4.1.1](https://github.com/nfriedly/set-cookie-parser/tree/v4.1.1) - 2026-12-17
+
+Fixed:
+* Drop `expires` values that are a plain number, per the spec. (Also because they cannot be reliably converted to the correct date - e.g. unix timestamps are all treated as sometime in 1970 by JS because unix uses seconds while JS uses milliseconds.)
+
+
 ## [v4.1.0](https://github.com/nfriedly/set-cookie-parser/tree/v4.1.0) - 2026-12-12
 
 Changed:
