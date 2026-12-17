@@ -133,6 +133,17 @@ describe("set-cookie-parser", function () {
     });
   });
 
+  it("should ignore an Expires that is only a number", function () {
+    ["0", "-1", "1", "+1", "2026"].forEach(function (expires) {
+      assert.deepEqual(
+        parseSetCookie("foo=bar; Expires=" + expires + "; Path=/", {
+          silent: true,
+        }),
+        [{ name: "foo", value: "bar", path: "/" }]
+      );
+    });
+  });
+
   it("should preserve a valid Expires before an invalid duplicate", function () {
     assert.deepEqual(
       parseSetCookie(
