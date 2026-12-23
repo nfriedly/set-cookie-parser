@@ -124,6 +124,39 @@ describe("set-cookie-parser", function () {
     ]);
   });
 
+  it("should read other Expires formats without a time zone as UTC", function () {
+    var tz = process.env.TZ;
+    process.env.TZ = "America/New_York";
+    try {
+      [
+        ["2026-10-21T07:28:00", Date.UTC(2026, 9, 21, 7, 28, 0)],
+        ["2026-10-21 07:28:00", Date.UTC(2026, 9, 21, 7, 28, 0)],
+        ["Wed, 21 Oct 2026 07:28", Date.UTC(2026, 9, 21, 7, 28, 0)],
+        ["Thu, 01 Jan 1970", 0],
+        ["Thu, 01-Jan-1970", 0],
+        // unchanged: these already name a zone, or are always UTC
+        ["2026-10-21 07:28:00+02:00", Date.UTC(2026, 9, 21, 5, 28, 0)],
+        ["Wed, 21 Oct 2026 07:28 +0200", Date.UTC(2026, 9, 21, 5, 28, 0)],
+        ["Wed, 21 Oct 2026 07:28 GMT-0500", Date.UTC(2026, 9, 21, 12, 28, 0)],
+        ["2026-10-21T07:28:00+02:00", Date.UTC(2026, 9, 21, 5, 28, 0)],
+        ["Wed, 21 Oct 2026 07:28 GMT", Date.UTC(2026, 9, 21, 7, 28, 0)],
+        ["2026-10-21", Date.UTC(2026, 9, 21)],
+      ].forEach(function (testCase) {
+        assert.deepEqual(
+          parseSetCookie("foo=bar; Expires=" + testCase[0]),
+          [{ name: "foo", value: "bar", expires: new Date(testCase[1]) }],
+          testCase[0]
+        );
+      });
+    } finally {
+      if (tz === undefined) {
+        delete process.env.TZ;
+      } else {
+        process.env.TZ = tz;
+      }
+    }
+  });
+
   it("should ignore invalid Expires attributes", function () {
     ["not-a-date", "", " "].forEach(function (expires) {
       assert.deepEqual(
