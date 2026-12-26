@@ -462,6 +462,33 @@ describe("set-cookie-parser", function () {
     assert.deepEqual(actual, expected);
   });
 
+  it("should trim only WSP around attribute names and values, not other unicode whitespace", function () {
+    // tabs are WSP and are trimmed, like spaces
+    assert.deepEqual(parseSetCookie("foo=bar;\tPath\t=\t/x\t;\tSecure\t"), [
+      { name: "foo", value: "bar", path: "/x", secure: true },
+    ]);
+
+    // NBSP is not WSP (rfc 6265 5.2), so it is kept as part of the value,
+    // matching how the name-value-pair is already handled
+    assert.deepEqual(
+      parseSetCookie(
+        "foo=bar; Path=\u00a0/x\u00a0; Domain=\u00a0example.com\u00a0"
+      ),
+      [
+        {
+          name: "foo",
+          value: "bar",
+          path: "\u00a0/x\u00a0",
+          domain: "\u00a0example.com\u00a0",
+        },
+      ]
+    );
+
+    // an attribute name wrapped in NBSP is not the Secure attribute
+    var actual = parseSetCookie("foo=bar; \u00a0Secure\u00a0");
+    assert.strictEqual(actual[0].secure, undefined);
+  });
+
   describe("name-value-pair whitespace (rfc 6265 5.2)", function () {
     it("should trim leading whitespace from the name", function () {
       assert.deepEqual(parseSetCookie(" session=abc; Path=/"), [
