@@ -193,4 +193,20 @@ describe("splitCookiesString", function () {
     var expected = [jsonCookieWithParams];
     assert.deepEqual(actual, expected);
   });
+
+  it("should not split json with an equals sign in a value", function () {
+    var cookie = `session=${JSON.stringify({ id: 1, token: "YWI=" })}; Path=/`;
+    assert.deepEqual(splitCookiesString(cookie), [cookie]);
+    assert.deepEqual(splitCookiesString(`${cookie}, ${cookieWithParams}`), [
+      cookie,
+      cookieWithParams,
+    ]);
+  });
+
+  it("should split before a cookie with a quoted value", function () {
+    assert.deepEqual(splitCookiesString('a="1", b="2"; Path=/'), [
+      'a="1"',
+      'b="2"; Path=/',
+    ]);
+  });
 });
